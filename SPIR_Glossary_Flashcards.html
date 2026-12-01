@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>SPIR Journal Club — Glossary Flashcards</title>
+<style>
+  :root {
+    --forest: #1B4332;
+    --green: #38761D;
+    --mint-bg: #F3F8F4;
+    --mint-soft: #E6F2E8;
+    --mint-border: #B7D8BC;
+    --teal: #1A7584;
+    --amber: #B45309;
+    --slate: #475569;
+    --ink: #1E293B;
+    --card-bg: #FFFFFF;
+    --shadow: 0 10px 28px rgba(27, 67, 50, 0.10);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--mint-bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--forest) 0%, #265C43 100%);
+    color: #fff;
+    padding: 18px 16px 16px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+  }
+  header .kicker {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    font-weight: 600;
+  }
+  header h1 {
+    margin: 4px 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  header .sub {
+    font-size: 12.5px;
+    opacity: 0.88;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+  }
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #DCEADB;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--forest);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: var(--forest);
+    box-shadow: 0 2px 6px rgba(27,67,50,0.12);
+  }
+  .filters {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    border: 1.5px solid var(--mint-border);
+    background: #fff;
+    color: var(--slate);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+  }
+
+  /* Flashcard Stage */
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--slate);
+    font-weight: 600;
+    margin: 4px 2px 8px;
+  }
+  .shuffle-btn {
+    border: 1.5px solid var(--mint-border);
+    background: #fff;
+    color: var(--forest);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .progress-bar {
+    height: 6px;
+    background: #DCEADB;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .card-scene {
+    perspective: 1200px;
+    width: 100%;
+    min-height: 330px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card {
+    position: relative;
+    width: 100%;
+    min-height: 330px;
+    transform-style: preserve-3d;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card.is-flipped {
+    transform: rotateY(180deg);
+  }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card-bg);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid #DCEADB;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-back {
+    transform: rotateY(180deg);
+    background: #FCFEFC;
+    border-color: var(--green);
+    overflow-y: auto;
+  }
+  .cat-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--mint-soft);
+    color: var(--forest);
+  }
+  .cat-ai { background: #E0F2FE; color: #0C4A6E; }
+  .cat-grape { background: #FEF3C7; color: #92400E; }
+  .cat-assay { background: #F3E8FF; color: #581C87; }
+
+  .front-center {
+    text-align: center;
+    padding: 18px 6px;
+  }
+  .term-title {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--forest);
+    margin: 0 0 8px;
+    line-height: 1.2;
+  }
+  .term-sub {
+    font-size: 15px;
+    color: var(--slate);
+    margin: 0;
+    font-weight: 500;
+  }
+  .tap-hint {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--teal);
+    font-weight: 700;
+    padding-top: 8px;
+    border-top: 1px dashed #DCEADB;
+  }
+  .back-term {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--forest);
+    margin: 8px 0 12px;
+  }
+  .section-box {
+    margin-bottom: 12px;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .section-label.why {
+    color: var(--green);
+  }
+  .section-text {
+    font-size: 14.5px;
+    line-height: 1.48;
+    color: var(--ink);
+    margin: 0;
+  }
+  .why-box {
+    background: var(--mint-soft);
+    border-left: 3.5px solid var(--green);
+    padding: 10px 12px;
+    border-radius: 0 10px 10px 0;
+  }
+  .nav-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .nav-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 13px 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #fff;
+    color: var(--forest);
+    border: 1.5px solid var(--mint-border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .nav-btn.primary {
+    background: var(--forest);
+    color: #fff;
+    border-color: var(--forest);
+  }
+  .nav-btn:active { transform: scale(0.98); }
+
+  /* Quick Lookup Mode */
+  .hidden { display: none !important; }
+  .search-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--mint-border);
+    font-size: 15px;
+    margin-bottom: 12px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--forest); }
+  .list-item {
+    background: #fff;
+    border: 1.5px solid #DCEADB;
+    border-radius: 14px;
+    padding: 14px 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(27,67,50,0.05);
+  }
+  .list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .list-term {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--forest);
+  }
+  .list-sub {
+    font-size: 12.5px;
+    color: var(--slate);
+    margin-bottom: 8px;
+  }
+  .list-what {
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 0 0 8px;
+  }
+  .list-why {
+    font-size: 13.5px;
+    line-height: 1.45;
+    margin: 0;
+    background: var(--mint-soft);
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--forest);
+  }
+  .empty-msg {
+    text-align: center;
+    padding: 32px 12px;
+    color: var(--slate);
+    font-size: 14.5px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">IPMB-PEM Journal Club · Academia Sinica</div>
+  <h1>SPIR Paper Jargon Glossary</h1>
+  <div class="sub">Zhu et al., <em>Science</em> 2026 — Tap cards to flip or search mid-talk</div>
+</header>
+
+<div class="container">
+  <div class="mode-tabs">
+    <button class="mode-btn active" id="tabFlash" onclick="setMode('flash')">Flashcards</button>
+    <button class="mode-btn" id="tabList" onclick="setMode('list')">Quick Lookup</button>
+  </div>
+
+  <div class="filters" id="filterRow"></div>
+
+  <!-- Flashcard Mode -->
+  <div id="flashView">
+    <div class="progress-row">
+      <span id="counterText">Card 1 of 23</span>
+      <button class="shuffle-btn" onclick="shuffleDeck()">Shuffle</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="card-scene" id="cardScene" onclick="flipCard()">
+      <div class="card" id="flashCard">
+        <div class="card-face card-front">
+          <span class="cat-tag" id="frontCat"></span>
+          <div class="front-center">
+            <h2 class="term-title" id="frontTerm"></h2>
+            <p class="term-sub" id="frontSub"></p>
+          </div>
+          <div class="tap-hint">Tap card to reveal explanation ↻</div>
+        </div>
+        <div class="card-face card-back">
+          <div>
+            <span class="cat-tag" id="backCat"></span>
+            <div class="back-term" id="backTerm"></div>
+            <div class="section-box">
+              <div class="section-label">What it is / does</div>
+              <p class="section-text" id="backWhat"></p>
+            </div>
+            <div class="section-box why-box">
+              <div class="section-label why">Why it is used here</div>
+              <p class="section-text" id="backWhy"></p>
+            </div>
+          </div>
+          <div class="tap-hint">Tap to flip back ↺</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevCard()">← Prev</button>
+      <button class="nav-btn primary" onclick="flipCard()">Flip Card</button>
+      <button class="nav-btn" onclick="nextCard()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Quick Lookup Mode -->
+  <div id="listView" class="hidden">
+    <input type="search" class="search-input" id="searchInput" placeholder="Search any term (e.g., ipTM, T-Brick, GRAPE, RUBY)..." oninput="renderList()" />
+    <div id="listContainer"></div>
+  </div>
+</div>
+
+<script>
+const ALL_CARDS = [{"term": "NLR", "subtitle": "Nucleotide-binding domain Leucine-rich Repeat Receptor", "category": "NLR & Immunity", "what": "Intracellular plant immune receptors that detect pathogen effectors and trigger immune cell death. Most canonical NLRs sense effectors via large, repetitive LRR domains that are very hard to engineer.", "why": "Provides the biological foundation for the paper—and explains why engineering canonical LRRs is a bottleneck compared to swapping compact integrated domains."}, {"term": "SPIR", "subtitle": "Synthetic Plant Immune Receptor", "category": "NLR & Immunity", "what": "An engineered plant immune receptor created by replacing a natural NLR's integrated decoy domain with an AI-designed synthetic binder tailored to a specific pathogen protein.", "why": "The central invention of Zhu et al. (2026): lets researchers design custom disease-resistance receptors from a pathogen sequence in weeks rather than years."}, {"term": "Pikm-1 / Pikm-2", "subtitle": "Noncanonical Rice Sensor–Helper NLR Pair", "category": "NLR & Immunity", "what": "A paired rice NLR system. The sensor Pikm-1 (CC–ID–NB-ARC–LRR) binds the pathogen effector, and the helper Pikm-2 transduces the signal to trigger cell death.", "why": "Serves as the modular chassis for all SPIRs. Pikm-2 is co-expressed in every assay, and native Pikm-1 + AVR-PikD acts as the positive control throughout."}, {"term": "Integrated Decoy (ID) & HMA Domain", "subtitle": "Heavy Metal-Associated Decoy Domain", "category": "NLR & Immunity", "what": "A compact domain fused into a noncanonical NLR that mimics a host target of a pathogen effector. In Pikm-1, the ID is an HMA domain that directly binds the fungal effector AVR-PikD.", "why": "Because the ID is small, structurally independent, and handles effector recognition on its own, it can be swapped for synthetic binders without disturbing the signaling machinery."}, {"term": "Autoactivity", "subtitle": "Target-Independent Cell Death", "category": "NLR & Immunity", "what": "Spontaneous immune activation and cell death triggered by a receptor even when no pathogen target is present.", "why": "The main failure mode of first-pass AI-designed receptors (affecting ~58% of 391 tested SPIRs), and the exact problem GRAPE directed evolution is built to eliminate."}, {"term": "AlphaFold 3 (AF3)", "subtitle": "AI Structure Prediction", "category": "AI & Protein Design", "what": "Deep-learning model that predicts the 3D structures of proteins and multi-protein complexes directly from amino acid sequence, along with confidence scores.", "why": "First predicts the pathogen protein alone to identify a rigid, stably folded core worth targeting, and later models binder–target complexes."}, {"term": "pLDDT", "subtitle": "Per-Residue Local Confidence (0–100)", "category": "AI & Protein Design", "what": "A per-amino-acid score (0 to 100) indicating how confident the model is in local 3D structure. Low scores mark floppy or intrinsically disordered regions.", "why": "N- and C-terminal residues scoring below 70 were trimmed off before design so binders target only the stable, structured pathogen core."}, {"term": "pTM", "subtitle": "Predicted Template Modeling Score (0–1)", "category": "AI & Protein Design", "what": "A whole-structure confidence score (0 to 1) estimating whether the overall 3D fold of a protein is accurate.", "why": "Target cores required pTM > 0.80 to enter design; candidate binder monomers required pTM ≥ 0.85 to ensure they fold stably on their own."}, {"term": "ipTM", "subtitle": "Interface Predicted TM Score (0–1)", "category": "AI & Protein Design", "what": "Confidence score (0 to 1) for the relative positioning of two protein chains—i.e., how reliable a predicted binding interface is.", "why": "Used as a dual filter: heterodimer ipTM ≥ 0.85 selects binders predicted to grip the target tightly, while homodimer ipTM ≤ 0.60 rejects binders predicted to clump with themselves."}, {"term": "BindCraft", "subtitle": "De Novo Protein Binder Design Pipeline", "category": "AI & Protein Design", "what": "Open-source binder design tool that uses AlphaFold2-multimer backpropagation to generate a protein backbone docked onto a target, optimizes the sequence with ProteinMPNN, and filters candidates.", "why": "Generates 80–240 mini-protein binders per target (70–150 aa, default 4-stage multimer protocol) without needing pre-specified binding hotspots."}, {"term": "HelixFold 3", "subtitle": "Independent Structure Predictor (PaddleHelix)", "category": "AI & Protein Design", "what": "An independent AlphaFold 3–style deep-learning structure prediction model.", "why": "Provides an independent 'second opinion' after BindCraft (which optimizes on AF2), filtering out designs that overfit their own predictor as well as stick-like or overly loopy binders."}, {"term": "SolubleMPNN", "subtitle": "Solubility-Focused Sequence Redesign", "category": "AI & Protein Design", "what": "A ProteinMPNN variant trained specifically on soluble proteins that redesigns amino acid sequences for a fixed 3D backbone to reduce hydrophobic stickiness.", "why": "Run at low sampling temperature (0.10) to generate ~500 variants per binder (top 72 kept and HelixFold-filtered), creating soluble, stable sequence libraries for GRAPE evolution."}, {"term": "Agroinfiltration", "subtitle": "Transient Gene Delivery in Leaves", "category": "Assembly & GRAPE", "what": "Pressing a needleless syringe of Agrobacterium carrying T-DNA constructs into leaf tissue so plant cells transiently express the encoded proteins.", "why": "Enables rapid testing of dozens of receptor–target combinations in Nicotiana benthamiana leaves within 3 days."}, {"term": "T-Brick", "subtitle": "In Planta T-DNA Annealing & Splicing", "category": "Assembly & GRAPE", "what": "Two single-stranded T-DNAs carrying complementary synthetic intron ends anneal inside the plant nucleus, convert to double-stranded DNA, and splice out the intron from the mRNA.", "why": "Allows each small synthetic binder to sit on a swappable plasmid that plugs into a universal Pikm-1 CC backbone—avoiding full-length NLR re-cloning for 391 candidates."}, {"term": "Split Intein (NpuDnaE)", "subtitle": "Protein Trans-Splicing", "category": "Assembly & GRAPE", "what": "A self-excising protein segment split into N- and C-terminal halves; once translated, the two halves associate, excise themselves, and join their flanking proteins with a native peptide bond.", "why": "Seamlessly stitches the CC–binder protein half to the NB-ARC–LRR half inside the plant cell to reconstitute a full-length SPIR."}, {"term": "Geminivirus Replicon & RCR", "subtitle": "Rolling-Circle Replication Engine for GRAPE", "category": "Assembly & GRAPE", "what": "A disarmed ssDNA geminivirus vector (replicon) carrying a gene of interest that amplifies to thousands of copies per cell via rolling-circle replication (RCR) when viral Rep/RepA proteins are supplied.", "why": "Powers GRAPE in planta directed evolution: if a SPIR variant triggers HR cell death, the dying cell halts RCR and depletes that variant's DNA copy number."}, {"term": "NGS Depletion Score (DS)", "subtitle": "Deep-Sequencing Selection Metric", "category": "Assembly & GRAPE", "what": "Next-generation sequencing counts each binder variant before and after leaf infiltration; DS measures how strongly a variant drops out of the replicon pool, compared with vs. without target.", "why": "Variants depleted ONLY when the pathogen target is present (high DS ratio) are the winners—strong target activation with no autoactivity."}, {"term": "HR Index (0–8)", "subtitle": "Hypersensitive Response Cell-Death Score", "category": "Assays & Readouts", "what": "Visual 9-point scale (0 = healthy tissue, 8 = complete collapse) scoring localized immune cell death at the infiltration spot at 3 days post-infiltration (dpi).", "why": "Main functional readout across figures. Dot plots display score distributions with dot size proportional to replicate counts (n = 8, or n = 16 in Fig. 5)."}, {"term": "RUBY Reporter", "subtitle": "Visual Betalain Pigment Marker", "category": "Assays & Readouts", "what": "A biosynthetic reporter that produces red-purple betalain pigment in living plant cells; dying HR tissue loses pigment and turns pale or brown.", "why": "Co-infiltrated as a high-contrast visual aid so HR cell death is immediately clear in leaf photographs (not a quantitative assay itself)."}, {"term": "Co-IP", "subtitle": "Co-Immunoprecipitation", "category": "Assays & Readouts", "what": "Biochemical pull-down of one epitope-tagged protein from leaf extract followed by immunoblotting to detect whether its binding partner comes down with it.", "why": "Confirms that SPIRs physically bind their pathogen targets inside plant cells (3×FLAG tag on SPIR; HA or Myc tag on the target)."}, {"term": "In Planta Two-Hybrid", "subtitle": "Intracellular Protein–Protein Interaction Assay", "category": "Assays & Readouts", "what": "A transcriptional reporter assay in leaf cells where physical binding between two fused proteins activates expression of a betalain (RUBY) pigment readout.", "why": "Provides a semi-quantitative measure of binding affinity in vivo (Fig. S29), benchmarked against the natural HMA–AVR-PikD interaction."}, {"term": "qPCR Replicon Copy Number", "subtitle": "Quantitative PCR Verification of GRAPE", "category": "Assays & Readouts", "what": "Quantitative PCR measuring how many geminivirus replicon DNA copies accumulate in infiltrated leaf tissue.", "why": "Directly validates the GRAPE negative-selection principle: an active SPIR paired with its target sharply suppresses replicon copy number (Fig. 3C–E)."}, {"term": "Infectious Clone", "subtitle": "Plasmid-Launched Live Virus", "category": "Assays & Readouts", "what": "A plasmid encoding a full-length viral genome that launches an authentic, replicating viral infection upon agroinfiltration into plant leaves.", "why": "Proves SPIRs recognize real viral proteins synthesized from replicating viral RNA during infection, rather than just artificial 35S-overexpressed constructs."}];
+const CATEGORIES = ["All", "NLR & Immunity", "AI & Protein Design", "Assembly & GRAPE", "Assays & Readouts"];
+
+let activeCategory = "All";
+let deck = [...ALL_CARDS];
+let currentIdx = 0;
+let currentMode = "flash";
+
+function catClass(cat) {
+  if (cat === "AI & Protein Design") return "cat-tag cat-ai";
+  if (cat === "Assembly & GRAPE") return "cat-tag cat-grape";
+  if (cat === "Assays & Readouts") return "cat-tag cat-assay";
+  return "cat-tag";
+}
+
+function renderFilters() {
+  const row = document.getElementById("filterRow");
+  row.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const count = cat === "All" ? ALL_CARDS.length : ALL_CARDS.filter(c => c.category === cat).length;
+    const btn = document.createElement("button");
+    btn.className = "pill" + (cat === activeCategory ? " active" : "");
+    btn.textContent = `${cat} (${count})`;
+    btn.onclick = () => {
+      activeCategory = cat;
+      deck = cat === "All" ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.category === cat);
+      currentIdx = 0;
+      renderFilters();
+      renderCard();
+      renderList();
+    };
+    row.appendChild(btn);
+  });
+}
+
+function renderCard() {
+  const cardEl = document.getElementById("flashCard");
+  cardEl.classList.remove("is-flipped");
+  const item = deck[currentIdx];
+  document.getElementById("counterText").textContent = `Card ${currentIdx + 1} of ${deck.length}`;
+  document.getElementById("progressFill").style.width = `${((currentIdx + 1) / deck.length) * 100}%`;
+
+  const fCat = document.getElementById("frontCat");
+  const bCat = document.getElementById("backCat");
+  fCat.className = catClass(item.category);
+  bCat.className = catClass(item.category);
+  fCat.textContent = item.category;
+  bCat.textContent = item.category;
+
+  document.getElementById("frontTerm").textContent = item.term;
+  document.getElementById("frontSub").textContent = item.subtitle;
+  document.getElementById("backTerm").textContent = item.term;
+  document.getElementById("backWhat").textContent = item.what;
+  document.getElementById("backWhy").textContent = item.why;
+}
+
+function flipCard() {
+  document.getElementById("flashCard").classList.toggle("is-flipped");
+}
+
+function nextCard() {
+  currentIdx = (currentIdx + 1) % deck.length;
+  renderCard();
+}
+
+function prevCard() {
+  currentIdx = (currentIdx - 1 + deck.length) % deck.length;
+  renderCard();
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  currentIdx = 0;
+  renderCard();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById("tabFlash").classList.toggle("active", mode === "flash");
+  document.getElementById("tabList").classList.toggle("active", mode === "list");
+  document.getElementById("flashView").classList.toggle("hidden", mode !== "flash");
+  document.getElementById("listView").classList.toggle("hidden", mode !== "list");
+  if (mode === "list") renderList();
+}
+
+function renderList() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const base = activeCategory === "All" ? ALL_CARDS : ALL_CARDS.filter(c => c.category === activeCategory);
+  const filtered = q ? base.filter(c =>
+    c.term.toLowerCase().includes(q) ||
+    c.subtitle.toLowerCase().includes(q) ||
+    c.what.toLowerCase().includes(q) ||
+    c.why.toLowerCase().includes(q)
+  ) : base;
+
+  const container = document.getElementById("listContainer");
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-msg">No glossary terms match "${q}".</div>`;
+    return;
+  }
+  container.innerHTML = filtered.map(c => `
+    <div class="list-item">
+      <div class="list-head">
+        <span class="list-term">${c.term}</span>
+        <span class="${catClass(c.category)}">${c.category}</span>
+      </div>
+      <div class="list-sub">${c.subtitle}</div>
+      <p class="list-what"><strong>What it does:</strong> ${c.what}</p>
+      <p class="list-why"><strong>Why it's used here:</strong> ${c.why}</p>
+    </div>
+  `).join("");
+}
+
+// Touch swipe support on flashcards
+let touchStartX = 0;
+const scene = document.getElementById("cardScene");
+scene.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+scene.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 55) {
+    e.stopPropagation();
+    if (dx < 0) nextCard(); else prevCard();
+  }
+}, { passive: true });
+
+// Keyboard support
+document.addEventListener("keydown", e => {
+  if (currentMode !== "flash") return;
+  if (e.key === "ArrowRight") nextCard();
+  else if (e.key === "ArrowLeft") prevCard();
+  else if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+});
+
+renderFilters();
+renderCard();
+</script>
+</body>
+</html>
